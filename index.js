@@ -25,17 +25,24 @@ app.use(
   })
 );
 app.use(express.json());
+
+app.get("/", (req, res) => {
+  res.json({ ok: true, service: "todo-backend" });
+});
+app.get("/health", (req, res) => {
+  const states = ["disconnected", "connected", "connecting", "disconnecting"];
+  res.json({ ok: true, mongo: states[mongoose.connection.readyState] || "unknown" });
+});
 app.use("/todos", todosRouter);
 
 const PORT = process.env.PORT || 5000;
 const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017/todo";
 
-mongoose.connect(MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true, }).then(() => {
-    console.log("몽고디비 연결 성공");
-    app.listen(PORT, () => {
-      console.log(`서버가 ${PORT}번 포트에서 실행 중입니다.`);
-    });
-  })
-  .catch((err) => {
-    console.error("몽고디비 연결 실패:", err);
-  });
+app.listen(PORT, () => {
+  console.log(`서버가 ${PORT}번 포트에서 실행 중입니다.`);
+});
+
+mongoose
+  .connect(MONGO_URI)
+  .then(() => console.log("몽고디비 연결 성공"))
+  .catch((err) => console.error("몽고디비 연결 실패:", err));
