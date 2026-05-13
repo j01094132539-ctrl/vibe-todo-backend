@@ -30,7 +30,7 @@ app.use("/todos", todosRouter);
 const PORT = process.env.PORT || 5000;
 const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017/todo";
 
-mongoose.connect(MONGO_URI, { family: 4 }).then(() => {
+mongoose.connect(MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true, }).then(() => {
     console.log("몽고디비 연결 성공");
     app.listen(PORT, () => {
       console.log(`서버가 ${PORT}번 포트에서 실행 중입니다.`);
